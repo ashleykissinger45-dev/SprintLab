@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SprintLab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: #bdc8d3; color: #2d2d2d; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 55% 55% at 10% 20%, rgba(155,173,198,0.8) 0%, transparent 60%), radial-gradient(ellipse 45% 55% at 85% 75%, rgba(165,182,208,0.6) 0%, transparent 55%); background-color: #b8c4d0; z-index: 0; }
+.app { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+.topbar { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: rgba(255,255,255,0.4); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.55); flex-shrink: 0; }
+.logo { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #1a1a1a; cursor: pointer; }
+.logo img { width: 24px; height: 24px;  }
+.topnav { display: flex; gap: 2px; }
+.tnav { padding: 6px 13px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #5a6472; cursor: pointer; border: none; background: transparent; font-family: inherit; transition: all 0.15s; }
+.tnav:hover { background: rgba(255,255,255,0.5); color: #1a1a1a; }
+.tnav.active { background: rgba(255,255,255,0.7); color: #1a1a1a; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.risk-pill { display: flex; align-items: center; gap: 6px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); border-radius: 99px; padding: 4px 12px; font-size: 12px; font-weight: 600; color: #dc2626; cursor: pointer; }
+.rdot { width: 6px; height: 6px; background: #dc2626; border-radius: 50%; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+.avatar { width: 30px; height: 30px; background: #2d2d2d; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; }
+.layout { display: flex; flex: 1; overflow: hidden; }
+.sidebar { width: 200px; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; background: rgba(255,255,255,0.18); backdrop-filter: blur(12px); border-right: 1px solid rgba(255,255,255,0.45); flex-shrink: 0; }
+.sb-sec { font-size: 10px; font-weight: 600; color: #8a9ab0; letter-spacing: 0.08em; text-transform: uppercase; padding: 10px 10px 4px; }
+.sb-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; font-size: 13px; color: #5a6472; cursor: pointer; transition: all 0.15s; border: none; background: transparent; font-family: inherit; text-align: left; width: 100%; }
+.sb-item:hover { background: rgba(255,255,255,0.5); color: #1a1a1a; }
+.sb-item.active { background: rgba(255,255,255,0.7); color: #1a1a1a; font-weight: 500; }
+.sb-badge { margin-left: auto; background: #dc2626; color: white; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
+.content { flex: 1; overflow-y: auto; padding: 26px 28px; }
+.content::-webkit-scrollbar { width: 4px; }
+.content::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 99px; }
+.screen { display: none; }
+.screen.active { display: block; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)} }
+.ph { margin-bottom: 22px; display: flex; align-items: flex-start; justify-content: space-between; }
+.page-title { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; color: #1a1a1a; margin-bottom: 3px; }
+.page-sub { font-size: 13px; color: #6b7a8d; }
+.card { background: rgba(255,255,255,0.6); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.8); border-radius: 16px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+.card-label { font-size: 10.5px; font-weight: 600; color: #8a9ab0; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 14px; }
+.g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 11px; margin-bottom: 16px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-bottom: 16px; }
+.g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+.stat { background: rgba(255,255,255,0.6); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.8); border-radius: 14px; padding: 15px 17px; cursor: pointer; transition: all 0.15s; }
+.stat:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+.stat-label { font-size: 11.5px; color: #8a9ab0; font-weight: 500; margin-bottom: 5px; }
+.stat-val { font-size: 27px; font-weight: 700; letter-spacing: -0.5px; line-height: 1; margin-bottom: 4px; }
+.stat-sub { font-size: 11.5px; color: #8a9ab0; }
+.up { color: #10b981 !important; }
+.dn { color: #ef4444 !important; }
+.btn { padding: 7px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; font-family: inherit; transition: all 0.15s; }
+.btn-ghost { background: rgba(255,255,255,0.6); color: #5a6472; border: 1px solid rgba(255,255,255,0.8); }
+.btn-ghost:hover { background: rgba(255,255,255,0.9); color: #1a1a1a; }
+.btn-dark { background: #2d2d2d; color: white; }
+.btn-dark:hover { background: #1a1a1a; }
+.btn-accent { background: #3b5bdb; color: white; }
+.btn-accent:hover { background: #3451c4; }
+.btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 7px; }
+.task-row { display: flex; align-items: center; gap: 11px; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,0.06); cursor: pointer; transition: padding 0.1s; }
+.task-row:last-child { border-bottom: none; }
+.task-row:hover { padding-left: 4px; }
+.chk { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #c5ced8; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.chk.done { background: #10b981; border-color: #10b981; }
+.chk.done::after { content: '✓'; color: white; font-size: 9px; font-weight: 800; }
+.tname { flex: 1; font-size: 13px; color: #1a1a1a; }
+.tname.done { text-decoration: line-through; color: #9ca3af; }
+.av { width: 24px; height: 24px; border-radius: 50%; font-size: 9px; font-weight: 700; color: white; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tdue { font-size: 11.5px; color: #8a9ab0; min-width: 52px; text-align: right; }
+.tdue.late { color: #ef4444; font-weight: 600; }
+.bdg { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+.bdg-r { background: rgba(239,68,68,0.1); color: #dc2626; }
+.bdg-a { background: rgba(245,158,11,0.1); color: #d97706; }
+.bdg-g { background: rgba(16,185,129,0.1); color: #059669; }
+.bdg-p { background: rgba(139,92,246,0.1); color: #7c3aed; }
+.rcard { border-radius: 14px; padding: 15px 17px; margin-bottom: 10px; display: flex; gap: 13px; align-items: flex-start; cursor: pointer; transition: transform 0.15s; border: 1px solid transparent; }
+.rcard:hover { transform: translateX(3px); }
+.rcard.r { background: rgba(239,68,68,0.07); border-color: rgba(239,68,68,0.14); }
+.rcard.a { background: rgba(245,158,11,0.07); border-color: rgba(245,158,11,0.14); }
+.rcard.p { background: rgba(139,92,246,0.07); border-color: rgba(139,92,246,0.14); }
+.ricon { font-size: 19px; flex-shrink: 0; }
+.rbody { flex: 1; }
+.rtitle { font-size: 13.5px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+.rdesc { font-size: 12.5px; color: #6b7a8d; line-height: 1.55; }
+.rmeta { font-size: 11.5px; font-weight: 500; margin-top: 5px; }
+.rmeta.r { color: #dc2626; } .rmeta.a { color: #d97706; } .rmeta.p { color: #7c3aed; }
+.team-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+.team-row:last-child { border-bottom: none; }
+.tav { width: 34px; height: 34px; border-radius: 50%; font-size: 11px; font-weight: 700; color: white; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tinfo { min-width: 130px; }
+.tn { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+.tr { font-size: 11.5px; color: #8a9ab0; }
+.cap-wrap { flex: 1; }
+.cap-lbl { display: flex; justify-content: space-between; font-size: 11px; color: #8a9ab0; margin-bottom: 4px; }
+.cap-bar { height: 5px; background: rgba(0,0,0,0.08); border-radius: 99px; overflow: hidden; }
+.cap-fill { height: 100%; border-radius: 99px; }
+.prog-wrap { margin: 8px 0; }
+.prog-lbl { display: flex; justify-content: space-between; font-size: 12px; color: #6b7a8d; margin-bottom: 4px; }
+.prog-bar { height: 5px; background: rgba(0,0,0,0.08); border-radius: 99px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 99px; }
+.wow-card { background: #1e2128; border-radius: 18px; padding: 24px 26px; color: white; margin-bottom: 16px; cursor: pointer; transition: transform 0.2s; }
+.wow-card:hover { transform: translateY(-2px); }
+.wow-pill { display: inline-block; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 99px; padding: 3px 11px; font-size: 10.5px; font-weight: 600; margin-bottom: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+.wow-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.wow-body { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.65; }
+.wow-split { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 16px; }
+.wow-box { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 11px; padding: 13px; }
+.wow-box-lbl { font-size: 10px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+.wow-box-val { font-size: 22px; font-weight: 800; }
+.wow-box-sub { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+.im-card { background: rgba(255,255,255,0.6); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.8); border-radius: 16px; padding: 17px 19px; cursor: pointer; transition: all 0.15s; }
+.im-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+.im-icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; margin-bottom: 11px; }
+.im-title { font-size: 13.5px; font-weight: 700; color: #1a1a1a; margin-bottom: 5px; }
+.im-sub { font-size: 12px; color: #6b7a8d; line-height: 1.55; }
+.im-link { font-size: 12px; color: #1a1a1a; font-weight: 600; margin-top: 10px; }
+.pill-nav { display: flex; gap: 6px; margin-bottom: 16px; }
+.pill { padding: 5px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 500; cursor: pointer; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); color: #5a6472; font-family: inherit; transition: all 0.15s; }
+.pill:hover { background: rgba(255,255,255,0.8); }
+.pill.active { background: #2d2d2d; border-color: #2d2d2d; color: white; }
+.int-hero { background: #1e2128; border-radius: 20px; padding: 30px; color: white; margin-bottom: 18px; }
+.int-hero h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.int-hero p { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 22px; line-height: 1.6; }
+.int-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 20px; }
+.int-tool { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 16px 12px; text-align: center; cursor: pointer; transition: all 0.15s; }
+.int-tool:hover { background: rgba(255,255,255,0.14); transform: translateY(-2px); }
+.int-tool.ok { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); }
+.it-icon { font-size: 24px; margin-bottom: 7px; }
+.it-name { font-size: 12.5px; font-weight: 600; color: white; margin-bottom: 2px; }
+.it-st { font-size: 11px; color: rgba(255,255,255,0.4); }
+.it-st.ok { color: #86efac; }
+.int-paste { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 18px; }
+.int-paste-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 9px; }
+.int-input { width: 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 9px; padding: 10px 13px; color: white; font-family: inherit; font-size: 13px; outline: none; resize: none; }
+.int-input::placeholder { color: rgba(255,255,255,0.25); }
+.tbl-head { display: grid; grid-template-columns: 1fr 110px 75px 70px 75px; gap: 10px; padding: 0 0 9px; border-bottom: 1px solid rgba(0,0,0,0.08); font-size: 10.5px; font-weight: 600; color: #8a9ab0; text-transform: uppercase; letter-spacing: 0.07em; }
+.tbl-row { display: grid; grid-template-columns: 1fr 110px 75px 70px 75px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,0.06); cursor: pointer; transition: all 0.12s; }
+.tbl-row:last-child { border-bottom: none; }
+.tbl-row:hover { background: rgba(255,255,255,0.4); margin: 0 -20px; padding: 9px 20px; border-radius: 8px; }
+.ai-thinking { display: none; align-items: center; gap: 8px; font-size: 13px; color: #8a9ab0; padding: 10px 0; }
+.ai-thinking.show { display: flex; }
+.ai-dot { width: 6px; height: 6px; background: #3b5bdb; border-radius: 50%; animation: pulse 0.8s infinite; }
+.ai-dot:nth-child(2){animation-delay:0.15s}.ai-dot:nth-child(3){animation-delay:0.3s}
+.ai-result { background: #1e2128; border-radius: 14px; padding: 18px; color: white; margin-top: 12px; display: none; animation: fadeUp 0.4s ease; }
+.ai-result.show { display: block; }
+.ai-result-label { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+.ai-finding { display: flex; gap: 10px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.ai-finding:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.ai-finding-icon { font-size: 16px; flex-shrink: 0; }
+.ai-finding-text { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.55; }
+.sep { height: 1px; background: rgba(0,0,0,0.07); margin: 13px 0; }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; animation: fadeUp 0.2s ease; }
+.modal { background: rgba(255,255,255,0.94); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.9); border-radius: 20px; padding: 26px; width: 450px; max-width: 90vw; box-shadow: 0 20px 60px rgba(0,0,0,0.12); animation: fadeUp 0.25s ease; }
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; color: #1a1a1a; }
+.modal-sub { font-size: 13px; color: #6b7a8d; margin-bottom: 16px; line-height: 1.6; }
+.modal-close { float: right; background: none; border: none; font-size: 22px; cursor: pointer; color: #9ca3af; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+.modal-row { background: rgba(0,0,0,0.03); border-radius: 9px; padding: 9px 12px; font-size: 12.5px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+.toast { position: fixed; bottom: 22px; right: 22px; background: #1e2128; color: white; padding: 12px 17px; border-radius: 12px; font-size: 13px; font-weight: 500; z-index: 200; display: none; align-items: center; gap: 10px; max-width: 310px; line-height: 1.4; }
+.toast.show { display: flex; animation: fadeUp 0.25s ease; }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"><span id="toast-icon">🤖</span><span id="toast-msg"></span></div>
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="logo" onclick="go('dashboard')">
+      <img id="logo-img" alt="SprintLab" src="data:image/png;base64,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">
+      SprintLab
+    </div>
+    <div class="topnav">
+      <button class="tnav active" onclick="go('dashboard')">Overview</button>
+      <button class="tnav" onclick="go('integrate')">Integrate Project</button>
+      <button class="tnav" onclick="go('risks')">Risks</button>
+      <button class="tnav" onclick="go('tasks')">Tasks</button>
+      <button class="tnav" onclick="go('team')">Team</button>
+      <button class="tnav" onclick="go('insights')">AI Insights ✦</button>
+    </div>
+    <div class="topbar-right">
+      <div class="risk-pill" onclick="go('risks')"><div class="rdot"></div>3 risks detected</div>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sb-sec">Projects</div>
+      <button class="sb-item active" onclick="go('dashboard')">📋 Website Redesign</button>
+      <button class="sb-item" onclick="">📋 Mobile App v2</button>
+      <button class="sb-item" onclick="">📋 Q2 Marketing</button>
+      <button class="sb-item" style="color:#3b5bdb;font-weight:500" onclick="go('integrate')">+ Integrate Project</button>
+      <div class="sb-sec">Views</div>
+      <button class="sb-item" onclick="go('tasks')">✓ All Tasks</button>
+      <button class="sb-item" onclick="go('risks')">⚠ Risk Alerts <span class="sb-badge">3</span></button>
+      <button class="sb-item" onclick="go('team')">👥 Team Capacity</button>
+      <button class="sb-item" onclick="go('insights')">✦ AI Insights</button>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="screen active" id="s-dashboard">
+        <div class="ph">
+          <div><div class="page-title">Website Redesign</div><div class="page-sub">Due May 21 · 6 members · 72% complete</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" onclick="openModal('newTask')">+ Task</button>
+            <button class="btn btn-dark" onclick="go('risks')">View Risks</button>
+          </div>
+        </div>
+        <div class="g4">
+          <div class="stat" onclick="go('tasks')"><div class="stat-label">Tasks Done</div><div class="stat-val" style="color:#10b981">18<span style="font-size:14px;color:#9ca3af">/25</span></div><div class="stat-sub up">↑ 3 this week</div></div>
+          <div class="stat"><div class="stat-label">Days Left</div><div class="stat-val">40</div><div class="stat-sub">Until May 21</div></div>
+          <div class="stat" onclick="go('risks')"><div class="stat-label">Active Risks</div><div class="stat-val" style="color:#ef4444">3</div><div class="stat-sub dn">↑ 1 new today</div></div>
+          <div class="stat" onclick="go('insights')"><div class="stat-label">Health Score</div><div class="stat-val" style="color:#10b981">72</div><div class="stat-sub up">↑ 4 this week</div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-label">Active Tasks</div>
+            <div class="task-row"><div class="chk done"></div><div class="tname done">Homepage wireframes</div><div class="av" style="background:#6366f1">AK</div><div class="tdue">Apr 8</div></div>
+            <div class="task-row"><div class="chk done"></div><div class="tname done">Brand color system</div><div class="av" style="background:#10b981">JL</div><div class="tdue">Apr 9</div></div>
+            <div class="task-row"><div class="chk"></div><div class="tname">Component library</div><div class="av" style="background:#f59e0b">SM</div><div class="tdue late">Apr 11 !</div></div>
+            <div class="task-row"><div class="chk"></div><div class="tname">Mobile layout</div><div class="av" style="background:#ef4444">TR</div><div class="tdue">Apr 18</div></div>
+            <div class="task-row"><div class="chk"></div><div class="tname">Content migration</div><div class="av" style="background:#8b5cf6">PH</div><div class="tdue">May 1</div></div>
+            <div style="margin-top:11px"><button class="btn btn-ghost btn-sm" onclick="go('tasks')">View all 25 tasks →</button></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="card" style="cursor:pointer" onclick="go('risks')">
+              <div class="card-label" style="display:flex;justify-content:space-between">Live Risks <span class="bdg bdg-r">3 open</span></div>
+              <div class="rcard r" style="margin-bottom:6px;padding:11px 13px"><div class="ricon">⚠️</div><div><div class="rtitle" style="font-size:12.5px">Design phase overrun — flagged early</div><div class="rdesc">Your design phases take 2.4× longer than planned.</div></div></div>
+              <div class="rcard a" style="padding:11px 13px"><div class="ricon">👤</div><div><div class="rtitle" style="font-size:12.5px">Sam at 94% capacity</div><div class="rdesc">Preceded delays in 3 of your last 4 projects.</div></div></div>
+              <div style="margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="go('risks')">See all risks →</button></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Phase Progress</div>
+              <div class="prog-wrap"><div class="prog-lbl"><span>Discovery</span><span class="up" style="font-weight:600">100%</span></div><div class="prog-bar"><div class="prog-fill" style="width:100%;background:#10b981"></div></div></div>
+              <div class="prog-wrap"><div class="prog-lbl"><span>Design</span><span style="color:#f59e0b;font-weight:600">60%</span></div><div class="prog-bar"><div class="prog-fill" style="width:60%;background:#f59e0b"></div></div></div>
+              <div class="prog-wrap"><div class="prog-lbl"><span>Development</span><span style="font-weight:600">20%</span></div><div class="prog-bar"><div class="prog-fill" style="width:20%;background:#6366f1"></div></div></div>
+              <div class="prog-wrap"><div class="prog-lbl"><span>Launch</span><span style="color:#9ca3af">0%</span></div><div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTEGRATE -->
+      <div class="screen" id="s-integrate">
+        <div class="ph"><div><div class="page-title">Integrate My Project</div><div class="page-sub">Connect your tools or paste your project data to get started</div></div></div>
+        <div class="int-hero">
+          <h2>Connect Your Project in Minutes</h2>
+          <p>SprintLab pulls in your tasks, deadlines, and team data automatically.<br>Once connected, AI monitoring starts immediately.</p>
+          <div class="int-grid">
+            <div class="int-tool ok" onclick="openModal('connected')"><div class="it-icon">📋</div><div class="it-name">Asana</div><div class="it-st ok">● Connected</div></div>
+            <div class="int-tool" onclick="openModal('connect')"><div class="it-icon">📝</div><div class="it-name">Notion</div><div class="it-st">+ Connect</div></div>
+            <div class="int-tool" onclick="openModal('connect')"><div class="it-icon">🔷</div><div class="it-name">Jira</div><div class="it-st">+ Connect</div></div>
+            <div class="int-tool" onclick="openModal('connect')"><div class="it-icon">📊</div><div class="it-name">Monday</div><div class="it-st">+ Connect</div></div>
+            <div class="int-tool" onclick="openModal('connect')"><div class="it-icon">⚡</div><div class="it-name">Linear</div><div class="it-st">+ Connect</div></div>
+            <div class="int-tool" onclick="openModal('connect')"><div class="it-icon">🗂</div><div class="it-name">Trello</div><div class="it-st">+ Connect</div></div>
+            <div class="int-tool" onclick="openModal('connect')"><div class="it-icon">📈</div><div class="it-name">Google Sheets</div><div class="it-st">+ Connect</div></div>
+            <div class="int-tool" onclick="openModal('csv')"><div class="it-icon">📄</div><div class="it-name">Import CSV</div><div class="it-st">+ Upload</div></div>
+          </div>
+          <div class="int-paste">
+            <div class="int-paste-label">Or paste your project details directly</div>
+            <textarea class="int-input" rows="3" placeholder="Paste project description, task list, or team info here..."></textarea>
+            <div style="display:flex;gap:10px;justify-content:center;margin-top:10px">
+              <button class="btn btn-ghost" style="background:rgba(255,255,255,0.1);color:white;border-color:rgba(255,255,255,0.2)">Upload File</button>
+              <button class="btn btn-accent" onclick="openModal('aiImport')">Analyze with AI →</button>
+            </div>
+          </div>
+        </div>
+        <div class="g3">
+          <div class="card" style="text-align:center;padding:22px"><div style="font-size:28px;margin-bottom:8px">⚡</div><div style="font-size:13.5px;font-weight:600;margin-bottom:4px">Instant Setup</div><div style="font-size:12px;color:#6b7a8d">Connected in under 2 minutes. SprintLab starts learning immediately.</div></div>
+          <div class="card" style="text-align:center;padding:22px"><div style="font-size:28px;margin-bottom:8px">🔒</div><div style="font-size:13.5px;font-weight:600;margin-bottom:4px">Secure Sync</div><div style="font-size:12px;color:#6b7a8d">Read-only access. Your data never leaves your control.</div></div>
+          <div class="card" style="text-align:center;padding:22px"><div style="font-size:28px;margin-bottom:8px">🤖</div><div style="font-size:13.5px;font-weight:600;margin-bottom:4px">AI Starts Watching</div><div style="font-size:12px;color:#6b7a8d">Risks flagged within hours. No manual setup required.</div></div>
+        </div>
+      </div>
+
+      <!-- RISKS -->
+      <div class="screen" id="s-risks">
+        <div class="ph"><div><div class="page-title">Risk Alerts</div><div class="page-sub">3 active — flagged before they become problems</div></div></div>
+        <div class="rcard r" onclick="openModal('risk1')">
+          <div class="ricon">🔴</div>
+          <div class="rbody">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div class="rtitle">Design phase delay — high risk</div><span class="bdg bdg-r">High</span></div>
+            <div class="rdesc">SprintLab analyzed your last 4 projects: design phases run 2.4× longer than estimated. Current 1-week estimate is flagged. Suggestion: adjust to 2.5 weeks.</div>
+            <div class="rmeta r">Detected 2 hours ago · Click for full analysis</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openModal('risk1')">Analyze</button>
+        </div>
+        <div class="rcard a" onclick="openModal('risk2')">
+          <div class="ricon">🟡</div>
+          <div class="rbody">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div class="rtitle">Sam Mitchell — capacity overload</div><span class="bdg bdg-a">Medium</span></div>
+            <div class="rdesc">Sam is at 94% capacity across 7 tasks. Team members above 90% preceded delays 75% of the time. Suggest moving 2 tasks to Priya (42%).</div>
+            <div class="rmeta a">Detected yesterday · Reassignment suggested</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openModal('risk2')">Reassign</button>
+        </div>
+        <div class="rcard p" onclick="openModal('risk3')">
+          <div class="ricon">🟣</div>
+          <div class="rbody">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div class="rtitle">Deadline collision — Week 3</div><span class="bdg bdg-p">Pattern</span></div>
+            <div class="rdesc">4 tasks due in the same 3-day window. Based on your team history, completing all 4 on time has a 31% probability. Staggering recommended.</div>
+            <div class="rmeta p">Detected today · New pattern identified</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openModal('risk3')">Adjust</button>
+        </div>
+        <div class="card" style="margin-top:6px">
+          <div class="card-label">Resolved This Month</div>
+          <div class="task-row"><div class="chk done"></div><div class="tname">Scope creep detected → 3 tasks deprioritized</div><div class="tdue" style="color:#10b981">Apr 7</div></div>
+          <div class="task-row"><div class="chk done"></div><div class="tname">Missing task owner flagged → assigned to Priya</div><div class="tdue" style="color:#10b981">Apr 5</div></div>
+        </div>
+      </div>
+
+      <!-- TASKS -->
+      <div class="screen" id="s-tasks">
+        <div class="ph"><div><div class="page-title">All Tasks</div><div class="page-sub">18 complete · 7 in progress</div></div><button class="btn btn-dark" onclick="openModal('newTask')">+ New Task</button></div>
+        <div class="pill-nav">
+          <button class="pill active">All (25)</button>
+          <button class="pill">In Progress (7)</button>
+          <button class="pill">Complete (18)</button>
+          <button class="pill">High Priority (4)</button>
+        </div>
+        <div class="card">
+          <div class="tbl-head"><div>Task</div><div>Assignee</div><div>Priority</div><div>Due</div><div>Status</div></div>
+          <div class="tbl-row"><div class="tname done">Homepage wireframes</div><div style="display:flex;align-items:center;gap:5px"><div class="av" style="background:#6366f1">AK</div><span style="font-size:11.5px;color:#6b7a8d">Ashley K</span></div><span class="bdg bdg-g">Low</span><div style="font-size:12px;color:#9ca3af">Apr 8</div><div style="font-size:12px;font-weight:600;color:#10b981">Done</div></div>
+          <div class="tbl-row"><div class="tname done">Brand color system</div><div style="display:flex;align-items:center;gap:5px"><div class="av" style="background:#10b981">JL</div><span style="font-size:11.5px;color:#6b7a8d">James L</span></div><span class="bdg bdg-g">Low</span><div style="font-size:12px;color:#9ca3af">Apr 9</div><div style="font-size:12px;font-weight:600;color:#10b981">Done</div></div>
+          <div class="tbl-row"><div class="tname">Component library</div><div style="display:flex;align-items:center;gap:5px"><div class="av" style="background:#f59e0b">SM</div><span style="font-size:11.5px;color:#6b7a8d">Sam M</span></div><span class="bdg bdg-r">High</span><div style="font-size:12px;color:#ef4444;font-weight:600">Apr 11 !</div><div style="font-size:12px;font-weight:600;color:#ef4444">Overdue</div></div>
+          <div class="tbl-row"><div class="tname">Mobile responsive layout</div><div style="display:flex;align-items:center;gap:5px"><div class="av" style="background:#ef4444">TR</div><span style="font-size:11.5px;color:#6b7a8d">Tom R</span></div><span class="bdg bdg-a">Med</span><div style="font-size:12px;color:#9ca3af">Apr 18</div><div style="font-size:12px;font-weight:600;color:#6366f1">In Progress</div></div>
+          <div class="tbl-row"><div class="tname">Content migration</div><div style="display:flex;align-items:center;gap:5px"><div class="av" style="background:#8b5cf6">PH</div><span style="font-size:11.5px;color:#6b7a8d">Priya H</span></div><span class="bdg bdg-a">Med</span><div style="font-size:12px;color:#9ca3af">May 1</div><div style="font-size:12px;font-weight:600;color:#6366f1">In Progress</div></div>
+          <div class="tbl-row"><div class="tname">SEO audit</div><div style="display:flex;align-items:center;gap:5px"><div class="av" style="background:#6366f1">AK</div><span style="font-size:11.5px;color:#6b7a8d">Ashley K</span></div><span class="bdg bdg-r">High</span><div style="font-size:12px;color:#9ca3af">Apr 20</div><div style="font-size:12px;font-weight:600;color:#9ca3af">To Do</div></div>
+          <div class="tbl-row"><div class="tname">Performance testing</div><div style="display:flex;align-items:center;gap:5px"><div class="av" style="background:#f59e0b">SM</div><span style="font-size:11.5px;color:#6b7a8d">Sam M</span></div><span class="bdg bdg-r">High</span><div style="font-size:12px;color:#9ca3af">May 5</div><div style="font-size:12px;font-weight:600;color:#9ca3af">To Do</div></div>
+          <div class="tbl-row"><div class="tname">Stakeholder sign-off</div><div style="display:flex;align-items:center;gap:5px"><div class="av" style="background:#6366f1">AK</div><span style="font-size:11.5px;color:#6b7a8d">Ashley K</span></div><span class="bdg bdg-r">High</span><div style="font-size:12px;color:#9ca3af">May 15</div><div style="font-size:12px;font-weight:600;color:#9ca3af">To Do</div></div>
+        </div>
+      </div>
+
+      <!-- TEAM -->
+      <div class="screen" id="s-team">
+        <div class="ph"><div><div class="page-title">Team Capacity</div><div class="page-sub">Live workload across 6 members — monitored continuously</div></div></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-label">Workload</div>
+            <div class="team-row"><div class="tav" style="background:#6366f1">AK</div><div class="tinfo"><div class="tn">Ashley Kissinger</div><div class="tr">Project Lead · 5 tasks</div></div><div class="cap-wrap"><div class="cap-lbl"><span>Capacity</span><span style="color:#10b981;font-weight:600">65%</span></div><div class="cap-bar"><div class="cap-fill" style="width:65%;background:#10b981"></div></div></div></div>
+            <div class="team-row"><div class="tav" style="background:#10b981">JL</div><div class="tinfo"><div class="tn">James Liu</div><div class="tr">Designer · 4 tasks</div></div><div class="cap-wrap"><div class="cap-lbl"><span>Capacity</span><span style="color:#10b981;font-weight:600">58%</span></div><div class="cap-bar"><div class="cap-fill" style="width:58%;background:#10b981"></div></div></div></div>
+            <div class="team-row" style="cursor:pointer" onclick="openModal('risk2')"><div class="tav" style="background:#f59e0b">SM</div><div class="tinfo"><div class="tn">Sam Mitchell</div><div class="tr">Senior Dev · 7 tasks</div></div><div class="cap-wrap"><div class="cap-lbl"><span>Capacity</span><span style="color:#ef4444;font-weight:600">94%</span></div><div class="cap-bar"><div class="cap-fill" style="width:94%;background:#ef4444"></div></div></div><span class="bdg bdg-r" style="margin-left:8px;flex-shrink:0">At risk</span></div>
+            <div class="team-row"><div class="tav" style="background:#ef4444">TR</div><div class="tinfo"><div class="tn">Tom Reyes</div><div class="tr">Developer · 6 tasks</div></div><div class="cap-wrap"><div class="cap-lbl"><span>Capacity</span><span style="color:#f59e0b;font-weight:600">80%</span></div><div class="cap-bar"><div class="cap-fill" style="width:80%;background:#f59e0b"></div></div></div></div>
+            <div class="team-row"><div class="tav" style="background:#8b5cf6">PH</div><div class="tinfo"><div class="tn">Priya Hansen</div><div class="tr">Content · 3 tasks</div></div><div class="cap-wrap"><div class="cap-lbl"><span>Capacity</span><span style="color:#10b981;font-weight:600">42%</span></div><div class="cap-bar"><div class="cap-fill" style="width:42%;background:#10b981"></div></div></div></div>
+            <div class="team-row"><div class="tav" style="background:#06b6d4">CP</div><div class="tinfo"><div class="tn">Chris Park</div><div class="tr">QA · 2 tasks</div></div><div class="cap-wrap"><div class="cap-lbl"><span>Capacity</span><span style="color:#10b981;font-weight:600">30%</span></div><div class="cap-bar"><div class="cap-fill" style="width:30%;background:#10b981"></div></div></div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="g2" style="margin-bottom:0">
+              <div class="stat"><div class="stat-label">Avg Capacity</div><div class="stat-val" style="font-size:24px">61%</div><div class="stat-sub">6 members</div></div>
+              <div class="stat"><div class="stat-label">Overloaded</div><div class="stat-val" style="font-size:24px;color:#ef4444">1</div><div class="stat-sub dn">Sam at 94%</div></div>
+            </div>
+            <div class="rcard a" style="cursor:pointer" onclick="openModal('risk2')">
+              <div class="ricon">🤖</div>
+              <div><div class="rtitle">AI flagged Sam's workload</div><div class="rdesc">94% matches the pattern that preceded 3 of your last 4 delays. Recommend moving 2 tasks to Priya.</div><div class="rmeta a" style="margin-top:5px">Click to apply suggestion →</div></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Capacity by Role</div>
+              <div class="prog-wrap"><div class="prog-lbl"><span>Design (at risk)</span><span style="color:#ef4444;font-weight:600">94%</span></div><div class="prog-bar"><div class="prog-fill" style="width:94%;background:#ef4444"></div></div></div>
+              <div class="prog-wrap"><div class="prog-lbl"><span>Development</span><span style="color:#f59e0b;font-weight:600">80%</span></div><div class="prog-bar"><div class="prog-fill" style="width:80%;background:#f59e0b"></div></div></div>
+              <div class="prog-wrap"><div class="prog-lbl"><span>Content and QA</span><span style="color:#10b981;font-weight:600">36%</span></div><div class="prog-bar"><div class="prog-fill" style="width:36%;background:#10b981"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI INSIGHTS -->
+      <div class="screen" id="s-insights">
+        <div class="ph"><div><div class="page-title">AI Insights ✦</div><div class="page-sub">SprintLab learns from every project. The longer you use it, the smarter it gets.</div></div></div>
+        <div class="wow-card" onclick="openModal('learning')">
+          <div class="wow-pill">✦ Team Memory Active</div>
+          <div class="wow-title">SprintLab learned something about your team</div>
+          <div class="wow-body">Across your last 4 projects, design phases consistently took 2.4× longer than planned. SprintLab automatically adjusted your current estimates and flagged the phase as high risk before the delay happened.</div>
+          <div class="wow-split">
+            <div class="wow-box"><div class="wow-box-lbl">What you estimated</div><div class="wow-box-val" style="color:#fca5a5">1 week</div><div class="wow-box-sub">Original timeline</div></div>
+            <div class="wow-box"><div class="wow-box-lbl">What history predicts</div><div class="wow-box-val" style="color:#86efac">2.5 weeks</div><div class="wow-box-sub">Auto-adjusted by AI</div></div>
+          </div>
+          <div style="margin-top:13px;font-size:11.5px;color:rgba(255,255,255,0.35)">Based on 4 projects · Click to see the full breakdown</div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-label" style="display:flex;justify-content:space-between;align-items:center">Ask AI to Analyze <span style="font-size:10px;background:rgba(59,130,246,0.1);color:#2563eb;padding:2px 8px;border-radius:99px;font-weight:600">Live Demo</span></div>
+          <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="runAI('timeline')">Analyze timeline risks</button>
+            <button class="btn btn-ghost btn-sm" onclick="runAI('team')">Review team capacity</button>
+            <button class="btn btn-ghost btn-sm" onclick="runAI('history')">What did you learn from past projects?</button>
+            <button class="btn btn-ghost btn-sm" onclick="runAI('predict')">Predict completion date</button>
+          </div>
+          <div class="ai-thinking" id="ai-thinking"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span id="ai-thinking-text">Analyzing...</span></div>
+          <div class="ai-result" id="ai-result"></div>
+        </div>
+        <div class="g2">
+          <div class="im-card" onclick="openModal('p1')"><div class="im-icon" style="background:rgba(239,68,68,0.1)">👤</div><div class="im-title">Capacity overload pattern</div><div class="im-sub">When any member exceeds 90% capacity, your projects hit a delay within 2 weeks — 75% of the time.</div><div class="im-link">View recommendation →</div></div>
+          <div class="im-card" onclick="openModal('p2')"><div class="im-icon" style="background:rgba(16,185,129,0.1)">📈</div><div class="im-title">Health score rising</div><div class="im-sub">Your project health score went from 61 to 72 in 3 weeks. Early risk resolution is the primary driver.</div><div class="im-link">View score history →</div></div>
+          <div class="im-card" onclick="openModal('p3')"><div class="im-icon" style="background:rgba(245,158,11,0.1)">⚡</div><div class="im-title">Fastest phase: Discovery</div><div class="im-sub">Your team completes discovery 30% faster than average. SprintLab tightens discovery timelines automatically on new projects.</div><div class="im-link">See team strengths →</div></div>
+          <div class="im-card" onclick="openModal('p4')"><div class="im-icon" style="background:rgba(139,92,246,0.1)">🧠</div><div class="im-title">4 projects analyzed</div><div class="im-sub">Model confidence is high. Each new project makes predictions more accurate and specific to how your team works.</div><div class="im-link">View all patterns →</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── LOGO ──
+
+
+// ── NAVIGATION ──
+function go(name) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('s-' + name).classList.add('active');
+  document.querySelectorAll('.tnav').forEach(function(b) { b.classList.remove('active'); });
+  var labels = { dashboard:'Overview', integrate:'Integrate Project', risks:'Risks', tasks:'Tasks', team:'Team', insights:'AI Insights ✦' };
+  document.querySelectorAll('.tnav').forEach(function(b) {
+    if (b.textContent.trim() === labels[name]) b.classList.add('active');
+  });
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 3500);
+}
+
+// ── MODAL ──
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function openModal(key) {
+  var box = document.getElementById('modal-box');
+  box.innerHTML = buildModal(key);
+  document.getElementById('modal').classList.add('open');
+}
+
+function buildModal(key) {
+  var h = '<button class="modal-close" onclick="closeModal()">x</button>';
+  if (key === 'risk1') {
+    h += '<div class="modal-title">Design Phase — High Risk</div>';
+    h += '<div class="modal-sub">SprintLab found your design phases take 2.4x longer across 4 past projects. Current 1-week estimate is flagged.</div>';
+    h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0">';
+    h += '<div style="background:rgba(239,68,68,0.07);border-radius:10px;padding:13px;text-align:center"><div style="font-size:10.5px;color:#9ca3af;margin-bottom:4px;text-transform:uppercase">Your estimate</div><div style="font-size:22px;font-weight:700;color:#dc2626">1 week</div></div>';
+    h += '<div style="background:rgba(16,185,129,0.07);border-radius:10px;padding:13px;text-align:center"><div style="font-size:10.5px;color:#9ca3af;margin-bottom:4px;text-transform:uppercase">AI prediction</div><div style="font-size:22px;font-weight:700;color:#10b981">2.5 weeks</div></div>';
+    h += '</div>';
+    h += '<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Dismiss</button><button class="btn btn-dark" onclick="closeModal();showToast(\'Timeline adjusted to 2.5 weeks\')">Accept Suggestion</button></div>';
+  } else if (key === 'risk2') {
+    h += '<div class="modal-title">Sam Mitchell — Overloaded</div>';
+    h += '<div class="modal-sub">Sam has 7 tasks at 94% capacity. This pattern preceded delays 75% of the time. SprintLab suggests moving 2 tasks to Priya (42%).</div>';
+    h += '<div style="background:rgba(0,0,0,0.03);border-radius:10px;padding:13px;margin:13px 0">';
+    h += '<div style="font-weight:600;margin-bottom:8px;font-size:13px">Suggested reassignments</div>';
+    h += '<div class="modal-row"><span style="color:#6b7a8d">Mobile responsive layout</span><span style="color:#2563eb;font-weight:500">to Tom R</span></div>';
+    h += '<div class="modal-row"><span style="color:#6b7a8d">Performance testing</span><span style="color:#2563eb;font-weight:500">to Priya H</span></div>';
+    h += '</div>';
+    h += '<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Dismiss</button><button class="btn btn-dark" onclick="closeModal();showToast(\'Tasks reassigned — Sam now at 68% capacity\')">Apply Reassignments</button></div>';
+  } else if (key === 'risk3') {
+    h += '<div class="modal-title">Deadline Collision — Week 3</div>';
+    h += '<div class="modal-sub">4 tasks due in the same 3-day window. Only 31% probability of completing all on time based on your team history. SprintLab recommends staggering by 4-5 days.</div>';
+    h += '<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Dismiss</button><button class="btn btn-dark" onclick="closeModal();showToast(\'Deadlines staggered across Week 3 and 4\')">Stagger Deadlines</button></div>';
+  } else if (key === 'newTask') {
+    h += '<div class="modal-title">New Task</div><div class="modal-sub">Add to Website Redesign</div>';
+    h += '<div style="display:flex;flex-direction:column;gap:11px">';
+    h += '<div><div style="font-size:11.5px;font-weight:500;margin-bottom:4px;color:#6b7a8d">Task name</div><input type="text" placeholder="What needs to get done?" style="width:100%;padding:9px 12px;border:1px solid #e5e7eb;border-radius:9px;font-family:inherit;font-size:13px;outline:none"></div>';
+    h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div style="font-size:11.5px;font-weight:500;margin-bottom:4px;color:#6b7a8d">Assignee</div><select style="width:100%;padding:9px 12px;border:1px solid #e5e7eb;border-radius:9px;font-family:inherit;font-size:13px;outline:none;background:white"><option>Ashley Kissinger</option><option>James Liu</option><option>Sam Mitchell</option><option>Tom Reyes</option><option>Priya Hansen</option></select></div><div><div style="font-size:11.5px;font-weight:500;margin-bottom:4px;color:#6b7a8d">Priority</div><select style="width:100%;padding:9px 12px;border:1px solid #e5e7eb;border-radius:9px;font-family:inherit;font-size:13px;outline:none;background:white"><option>High</option><option>Medium</option><option>Low</option></select></div></div>';
+    h += '</div>';
+    h += '<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-dark" onclick="closeModal();showToast(\'Task added — AI is now monitoring it\')">Add Task</button></div>';
+  } else if (key === 'learning') {
+    h += '<div class="modal-title">Team Memory — Design Phases</div>';
+    h += '<div class="modal-sub">Here is exactly what SprintLab found by analyzing your completed projects:</div>';
+    h += '<div style="display:flex;flex-direction:column;gap:6px;margin:13px 0">';
+    var projects = [['Q2 Marketing','Est 1 wk','Actual 2.2 wks'],['Mobile App v1','Est 2 wks','Actual 4.8 wks'],['Brand Refresh','Est 3 days','Actual 1.2 wks'],['API Docs','Est 4 days','Actual 1.1 wks']];
+    for (var i = 0; i < projects.length; i++) {
+      h += '<div class="modal-row"><span style="font-weight:500;color:#1a1a1a">' + projects[i][0] + '</span><span style="color:#9ca3af">' + projects[i][1] + '</span><span style="color:#dc2626;font-weight:600">' + projects[i][2] + '</span></div>';
+    }
+    h += '</div>';
+    h += '<div style="background:rgba(45,45,45,0.06);border-radius:9px;padding:11px;font-size:13px;font-weight:600;text-align:center">Average overrun: 2.4x — estimate auto-adjusted</div>';
+    h += '<div class="modal-footer"><button class="btn btn-dark" onclick="closeModal()">Got it</button></div>';
+  } else if (key === 'connected') {
+    h += '<div class="modal-title">Asana Connected</div>';
+    h += '<div class="modal-sub">SprintLab is syncing your tasks, deadlines, and team assignments from Asana in real time. Any changes in Asana are reflected here within seconds.</div>';
+    h += '<div class="modal-footer"><button class="btn btn-dark" onclick="closeModal()">Close</button></div>';
+  } else if (key === 'connect') {
+    h += '<div class="modal-title">Connect Tool</div>';
+    h += '<div class="modal-sub">SprintLab will read your project data in read-only mode. Your data never leaves your control.</div>';
+    h += '<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-dark" onclick="closeModal();showToast(\'Tool connected! SprintLab is importing your project...\')">Authorize</button></div>';
+  } else if (key === 'csv') {
+    h += '<div class="modal-title">Import CSV</div>';
+    h += '<div class="modal-sub">Upload a CSV file with your task list. SprintLab will parse it and start monitoring automatically.</div>';
+    h += '<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-dark" onclick="closeModal();showToast(\'CSV imported — AI is analyzing your project\')">Upload File</button></div>';
+  } else if (key === 'aiImport') {
+    h += '<div class="modal-title">AI Project Analyzer</div>';
+    h += '<div class="modal-sub">SprintLab will read your project description and automatically create tasks, assign roles, and set up risk monitoring.</div>';
+    h += '<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-dark" onclick="handleAIImport()">Analyze and Import</button></div>';
+  } else if (key === 'p1') {
+    h += '<div class="modal-title">Capacity Risk Pattern</div>';
+    h += '<div class="modal-sub">When any team member exceeds 90% capacity, your projects experience a delay within 2 weeks — 75% of the time. Found across all 4 analyzed projects. Sam is at 94% right now.</div>';
+    h += '<div class="modal-footer"><button class="btn btn-dark" onclick="closeModal()">Close</button></div>';
+  } else if (key === 'p2') {
+    h += '<div class="modal-title">Health Score History</div>';
+    h += '<div class="modal-sub">Score climbed from 61 to 72 over 3 weeks. Early action on flagged risks is the number one driver. Resolving the current 3 risks would push the score to an estimated 84.</div>';
+    h += '<div class="modal-footer"><button class="btn btn-dark" onclick="closeModal()">Close</button></div>';
+  } else if (key === 'p3') {
+    h += '<div class="modal-title">Team Strength: Discovery</div>';
+    h += '<div class="modal-sub">Your team completes discovery phases 30% faster than industry average. SprintLab now automatically sets tighter discovery timelines on all new projects.</div>';
+    h += '<div class="modal-footer"><button class="btn btn-dark" onclick="closeModal()">Close</button></div>';
+  } else if (key === 'p4') {
+    h += '<div class="modal-title">How SprintLab Learns</div>';
+    h += '<div class="modal-sub">Every completed project teaches SprintLab more about how your team works. After 10 projects, predictions are highly personalized. After 25, they become nearly uncanny. No other project tool does this.</div>';
+    h += '<div class="modal-footer"><button class="btn btn-dark" onclick="closeModal()">Close</button></div>';
+  }
+  return h;
+}
+
+function handleAIImport() {
+  closeModal();
+  showToast('AI is setting up your project...');
+  setTimeout(function() {
+    showToast('Project imported: 12 tasks created, 6 members assigned, monitoring active');
+  }, 3000);
+}
+
+// ── AI ANALYZER ──
+var aiData = {
+  timeline: [
+    { icon: '⚠️', text: '<strong>Design phase is at high risk.</strong> Based on 4 past projects, design phases average 2.4x longer than estimated. Current budget: 1 week. AI-adjusted: 2.5 weeks.' },
+    { icon: '📅', text: '<strong>Deadline collision detected in Week 3.</strong> 4 tasks due in the same 3-day window. Historical completion probability: 31%. Recommend staggering by 4-5 days.' },
+    { icon: '✅', text: '<strong>Development timeline looks healthy.</strong> Your dev phases historically run within 15% of estimate. Current allocation is appropriate.' }
+  ],
+  team: [
+    { icon: '🔴', text: '<strong>Sam Mitchell is at 94% capacity</strong> across 7 tasks. This pattern preceded delays in 3 of your last 4 projects. Recommend redistributing 2 tasks immediately.' },
+    { icon: '🟡', text: '<strong>Tom Reyes is approaching a watch zone</strong> at 80%. If any new tasks are added, he crosses the risk threshold. Monitor closely.' },
+    { icon: '🟢', text: '<strong>Priya Hansen has significant capacity</strong> at 42%. She can absorb 2-3 additional tasks without risk. Ideal candidate for Sam\'s reassignments.' }
+  ],
+  history: [
+    { icon: '🧠', text: '<strong>Design phases:</strong> Across 4 projects, design ran 2.4x over estimate consistently. SprintLab has auto-adjusted all future design tasks for this project.' },
+    { icon: '⚡', text: '<strong>Discovery strength:</strong> Your team completes discovery 30% faster than industry average. This is a genuine competitive advantage.' },
+    { icon: '👤', text: '<strong>Capacity pattern:</strong> Any team member above 90% capacity led to a delay within 2 weeks — 75% of the time across your full project history.' }
+  ],
+  predict: [
+    { icon: '📊', text: '<strong>Predicted completion: June 4, 2026.</strong> That is 14 days past your May 21 deadline based on current velocity and the design phase overrun risk.' },
+    { icon: '⚠️', text: '<strong>Primary delay driver:</strong> Design phase underestimate accounts for 10 of the 14 projected extra days. Adjusting the estimate now reduces this significantly.' },
+    { icon: '✅', text: '<strong>If all risks are resolved today,</strong> probability of hitting May 21 increases from 34% to 71%. Resolving Sam\'s overload alone adds 15% probability.' }
+  ]
+};
+
+var aiLabels = {
+  timeline: 'Analyzing timeline and deadline patterns...',
+  team: 'Reviewing team capacity and workload...',
+  history: 'Scanning 4 past project records...',
+  predict: 'Modeling completion probability...'
+};
+
+function runAI(type) {
+  var thinking = document.getElementById('ai-thinking');
+  var result = document.getElementById('ai-result');
+  document.getElementById('ai-thinking-text').textContent = aiLabels[type];
+  result.classList.remove('show');
+  thinking.classList.add('show');
+  setTimeout(function() {
+    thinking.classList.remove('show');
+    var findings = aiData[type];
+    var html = '<div class="ai-result-label">✦ AI Analysis</div>';
+    for (var i = 0; i < findings.length; i++) {
+      html += '<div class="ai-finding"><div class="ai-finding-icon">' + findings[i].icon + '</div><div class="ai-finding-text">' + findings[i].text + '</div></div>';
+    }
+    result.innerHTML = html;
+    result.classList.add('show');
+  }, 1800);
+}
+
+// ── AUTO TOAST ──
+setTimeout(function() {
+  showToast('New risk flagged: deadline collision detected in Week 3');
+}, 3000);
+</script>
+</body>
+</html>
